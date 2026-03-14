@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte de Viajes Fronterizos — Sem 7–10 · 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0D1B2A;
+    --navy2:  #162436;
+    --navy3:  #1E3248;
+    --teal:   #0FA99A;
+    --teal2:  #0C8A7D;
+    --gold:   #D4AC0D;
+    --gold2:  #B8960A;
+    --red:    #E05252;
+    --red2:   #C43A3A;
+    --green:  #27AE60;
+    --text:   #E8EDF2;
+    --text2:  #9BAABB;
+    --text3:  #637383;
+    --border: rgba(255,255,255,0.07);
+    --border2:rgba(255,255,255,0.12);
+    --card:   #162436;
+    --card2:  #1A2C3F;
+    --font:   'DM Sans', sans-serif;
+    --mono:   'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .report-header {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border2);
+    padding: 48px 0 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .report-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal) 0%, var(--gold) 50%, var(--teal) 100%);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  .report-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .report-title {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .report-sub {
+    font-size: 15px;
+    color: var(--text2);
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .header-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .htag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .htag-exp { background: rgba(15,169,154,0.15); color: var(--teal); border: 1px solid rgba(15,169,154,0.3); }
+  .htag-imp { background: rgba(224,82,82,0.15); color: #F08080; border: 1px solid rgba(224,82,82,0.3); }
+  .htag-nac { background: rgba(212,172,13,0.15); color: var(--gold); border: 1px solid rgba(212,172,13,0.3); }
+
+  /* ── NAV ── */
+  .report-nav {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    padding: 12px 16px;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-item:hover { color: var(--text); border-color: var(--border2); }
+  .nav-item.active { color: var(--teal); border-color: var(--teal); }
+
+  /* ── LAYOUT ── */
+  .report-body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 32px;
+  }
+
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 60px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .section-insight {
+    background: rgba(15,169,154,0.08);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .kpi-val {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  .kpi-val.teal { color: var(--teal); }
+  .kpi-val.gold { color: var(--gold); }
+  .kpi-val.red  { color: var(--red); }
+
+  /* ── TABLES ── */
+  .tbl-wrap {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    background: var(--navy3);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  thead th.r { text-align: right; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  tbody tr.subtotal {
+    background: var(--navy3);
+    border-top: 1px solid var(--border2);
+  }
+
+  tbody tr.total-row {
+    background: rgba(15,169,154,0.07);
+    border-top: 1px solid var(--teal2);
+  }
+
+  tbody tr.loss-row-data {
+    background: rgba(224,82,82,0.05);
+  }
+
+  td {
+    padding: 9px 14px;
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  td.r { text-align: right; font-family: var(--mono); font-size: 12px; }
+  td.bold { font-weight: 500; color: var(--text); }
+  td.teal  { color: var(--teal); font-weight: 500; }
+  td.gold  { color: var(--gold); font-weight: 500; }
+  td.green { color: var(--green); font-weight: 500; }
+  td.red   { color: var(--red); font-weight: 500; }
+  td.muted { color: var(--text3); }
+
+  .frontera-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .fb-mcallen { background: rgba(15,169,154,0.15); color: var(--teal); }
+  .fb-laredo  { background: rgba(212,172,13,0.15); color: var(--gold); }
+
+  .dir-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .db-exp { background: rgba(15,169,154,0.15); color: var(--teal); }
+  .db-imp { background: rgba(224,82,82,0.15); color: #F08080; }
+  .db-nac { background: rgba(212,172,13,0.15); color: var(--gold); }
+
+  /* ── BAR CHART ── */
+  .bar-section { margin-bottom: 10px; }
+  .bar-row { margin: 7px 0; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .bar-meta span:last-child { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+  .bar-track { height: 6px; background: var(--border2); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  /* ── TWO COL ── */
+  .two-col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; margin-bottom: 20px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
+
+  .inner-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+
+  .card-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  /* ── ALERT ── */
+  .alert {
+    background: rgba(224,82,82,0.08);
+    border: 1px solid rgba(224,82,82,0.25);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #F08080;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .alert-icon { font-size: 16px; flex-shrink: 0; line-height: 1.6; }
+
+  .insight {
+    background: rgba(15,169,154,0.07);
+    border: 1px solid rgba(15,169,154,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--teal);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  /* ── SPARKLINE-LIKE INLINE BARS ── */
+  .sparkbar {
+    display: inline-flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 18px;
+    vertical-align: middle;
+  }
+
+  .sparkbar span {
+    display: inline-block;
+    width: 5px;
+    border-radius: 1px;
+    background: var(--teal);
+    opacity: 0.7;
+  }
+
+  /* ── CONSISTENCY STAR ── */
+  .star { color: var(--gold); font-size: 12px; margin-left: 4px; }
+
+  /* ── UTIL TREND ── */
+  .trend-up { color: var(--green); font-family: var(--mono); font-size: 11px; }
+  .trend-dn { color: var(--red); font-family: var(--mono); font-size: 11px; }
+
+  /* ── FOOTER ── */
+  .report-footer {
+    background: var(--navy2);
+    border-top: 1px solid var(--border);
+    padding: 24px 32px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ── EXEC SUMMARY ── */
+  .exec-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+  .exec-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 16px;
+    border-top: 3px solid var(--teal);
+  }
+  .exec-num {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--teal);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .exec-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* ── MUNICIPIOS TABLE (condensed) ── */
+  .estado-group td.estado-name {
+    font-weight: 500;
+    color: var(--teal);
+    font-size: 12px;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+  }
+
+  tr.estado-divider td {
+    padding: 0;
+    height: 1px;
+    background: var(--border2);
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .exec-grid { grid-template-columns: 1fr; }
+    .report-title { font-size: 24px; }
+    table { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="report-header">
+  <div class="header-inner">
+    <div class="report-label">Logística Fronteriza · Análisis Operativo</div>
+    <h1 class="report-title">Reporte de Viajes Fronterizos</h1>
+    <div class="report-sub">Semanas 7–10 · 10 Feb — 07 Mar 2026 · 117 viajes totales</div>
+    <div class="header-tags">
+      <span class="htag htag-exp">Exportación: 101</span>
+      <span class="htag htag-imp">Importación: 12</span>
+      <span class="htag htag-nac">Nacional: 4</span>
+      <span class="htag" style="background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid var(--border2);">McAllen: 76 · Laredo: 37</span>
+      <span class="htag" style="background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid var(--border2);">38 transportistas únicos</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="report-nav">
+  <div class="nav-inner">
+    <a class="nav-item active" href="#resumen">00 · Resumen</a>
+    <a class="nav-item" href="#a1">01 · Fronteras</a>
+    <a class="nav-item" href="#a2">02 · Estado×Frontera</a>
+    <a class="nav-item" href="#a3">03 · Municipios</a>
+    <a class="nav-item" href="#a4">04 · Transportistas</a>
+    <a class="nav-item" href="#a5">05 · Utilidad</a>
+    <a class="nav-item" href="#a6">06 · Rutas</a>
+    <a class="nav-item" href="#a7">07 · Participación %</a>
+  </div>
+</nav>
+
+<div class="report-body">
+
+<!-- ════════ 00 RESUMEN EJECUTIVO ════════ -->
+<section class="section" id="resumen">
+  <div class="section-header">
+    <span class="section-num">00</span>
+    <h2 class="section-title">Resumen Ejecutivo</h2>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div class="kpi-card">
+      <div class="kpi-label">Ingreso total</div>
+      <div class="kpi-val teal">$5.00M</div>
+      <div class="kpi-sub">4 semanas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Utilidad total</div>
+      <div class="kpi-val gold">$313,906</div>
+      <div class="kpi-sub">Margen 6.27%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Viajes totales</div>
+      <div class="kpi-val">117</div>
+      <div class="kpi-sub">113 fronterizos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Transportistas</div>
+      <div class="kpi-val">38</div>
+      <div class="kpi-sub">Top 10 = 53.8%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Viajes con pérdida</div>
+      <div class="kpi-val red">6</div>
+      <div class="kpi-sub">-$37,152 total</div>
+    </div>
+  </div>
+
+  <div class="exec-grid">
+    <div class="exec-item">
+      <div class="exec-num">67%</div>
+      <div class="exec-text">McAllen concentra el 67% del total fronterizo tras consolidar Pharr, Edinburg e Hidalgo.</div>
+    </div>
+    <div class="exec-item" style="border-top-color:var(--gold)">
+      <div class="exec-num" style="color:var(--gold)">46%</div>
+      <div class="exec-text">Guanajuato representa el 46% de los viajes fronterizos — alta concentración de riesgo regional.</div>
+    </div>
+    <div class="exec-item">
+      <div class="exec-num">+134%</div>
+      <div class="exec-text">Crecimiento en utilidad de Sem 7 a Sem 10 ($43K → $102K), con tendencia sostenida.</div>
+    </div>
+    <div class="exec-item" style="border-top-color:var(--gold)">
+      <div class="exec-num" style="color:var(--gold)">5→13</div>
+      <div class="exec-text">Laredo crece sin interrupción semana a semana — candidato prioritario para contrato de largo plazo.</div>
+    </div>
+    <div class="exec-item" style="border-top-color:var(--red)">
+      <div class="exec-num" style="color:var(--red)">17</div>
+      <div class="exec-text">Los 2 "Francisco Martínez" suman 17 viajes (14.5%). Confirmar si son la misma razón social.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ A1 FRONTERAS ════════ -->
+<section class="section" id="a1">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Viajes Totales por Semana por Frontera</h2>
+  </div>
+  <div class="section-insight">McAllen domina con 76 viajes (67%). Laredo muestra crecimiento consistente semana a semana: 5 → 8 → 11 → 13. El volumen general creció 55% entre Sem 7 y Sem 9, estabilizándose en Sem 10.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Frontera</th>
+          <th class="r">Sem 7</th><th class="r">Sem 8</th><th class="r">Sem 9</th><th class="r">Sem 10</th>
+          <th class="r">Total</th>
+          <th class="r">% del Total</th>
+          <th>Tendencia</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="bold"><span class="frontera-badge fb-mcallen">McAllen</span></td>
+          <td class="r">17</td><td class="r">15</td><td class="r">23</td><td class="r">21</td>
+          <td class="r teal">76</td>
+          <td class="r muted">67.3%</td>
+          <td>
+            <div class="sparkbar">
+              <span style="height:44%"></span><span style="height:39%"></span><span style="height:59%"></span><span style="height:54%"></span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="bold"><span class="frontera-badge fb-laredo">Laredo</span></td>
+          <td class="r">5</td><td class="r">8</td><td class="r">11</td><td class="r">13</td>
+          <td class="r teal">37</td>
+          <td class="r muted">32.7%</td>
+          <td>
+            <div class="sparkbar">
+              <span style="height:28%"></span><span style="height:44%"></span><span style="height:61%"></span><span style="height:72%"></span>
+            </div>
+          </td>
+        </tr>
+        <tr class="subtotal">
+          <td class="bold">Total Frontera</td>
+          <td class="r bold">22</td><td class="r bold">23</td><td class="r bold">34</td><td class="r bold">34</td>
+          <td class="r bold">113</td>
+          <td class="r muted">96.6%</td><td></td>
+        </tr>
+        <tr class="total-row">
+          <td class="bold">Total General</td>
+          <td class="r bold">23</td><td class="r bold">24</td><td class="r bold">36</td><td class="r bold">34</td>
+          <td class="r teal bold">117</td>
+          <td class="r teal">100%</td><td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two-col">
+    <div class="inner-card">
+      <div class="card-label">Desglose por dirección</div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>Exportación (MX → Texas)</span><span>101 · 86.3%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:86.3%;background:var(--teal)"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>Importación (Texas → MX)</span><span>12 · 10.3%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:10.3%;background:#F08080"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>Nacional (MX → MX)</span><span>4 · 3.4%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:3.4%;background:var(--gold)"></div></div>
+      </div>
+    </div>
+    <div class="inner-card">
+      <div class="card-label">Crecimiento semanal Laredo</div>
+      <div style="display:flex;align-items:flex-end;gap:12px;height:64px;margin-bottom:8px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">5</span>
+          <div style="width:32px;background:var(--gold);border-radius:3px 3px 0 0;height:24%"></div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">S7</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">8</span>
+          <div style="width:32px;background:var(--gold);border-radius:3px 3px 0 0;height:38%"></div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">S8</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">11</span>
+          <div style="width:32px;background:var(--gold);border-radius:3px 3px 0 0;height:54%"></div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">S9</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text2)">13</span>
+          <div style="width:32px;background:var(--teal);border-radius:3px 3px 0 0;height:65%"></div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">S10</span>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3)">+160% de Sem 7 a Sem 10 · tendencia lineal sin caídas</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ A2 ESTADO × FRONTERA ════════ -->
+<section class="section" id="a2">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Viajes por Estado por Frontera</h2>
+  </div>
+  <div class="section-insight">Guanajuato lidera en ambas fronteras con 26 viajes cada una. McAllen tiene mayor diversidad de estados (11 vs 5 de Laredo). Tabasco y Chiapas son exclusivos de Laredo.</div>
+
+  <div class="two-col">
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--teal);letter-spacing:0.1em;margin-bottom:10px;text-transform:uppercase">McAllen — 76 viajes</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Estado</th><th class="r">S7</th><th class="r">S8</th><th class="r">S9</th><th class="r">S10</th><th class="r">Total</th><th class="r">Prom/sem</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="bold">Guanajuato</td><td class="r">6</td><td class="r">6</td><td class="r">7</td><td class="r">7</td><td class="r teal">26</td><td class="r gold">6</td></tr>
+            <tr><td class="bold">Veracruz</td><td class="r">5</td><td class="r">3</td><td class="r">3</td><td class="r">5</td><td class="r teal">16</td><td class="r gold">4</td></tr>
+            <tr><td class="bold">Puebla</td><td class="r">3</td><td class="r">2</td><td class="r">3</td><td class="r">2</td><td class="r">10</td><td class="r muted">2</td></tr>
+            <tr><td class="bold">Zacatecas</td><td class="r">2</td><td class="r">1</td><td class="r">4</td><td class="r">3</td><td class="r">10</td><td class="r muted">2</td></tr>
+            <tr><td class="bold">Jalisco</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td></tr>
+            <tr><td>Edo. de México</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">3</td><td class="r muted">1</td></tr>
+            <tr><td>Querétaro</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r muted">1</td></tr>
+            <tr><td>Colima</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r muted">1</td></tr>
+            <tr><td>Nuevo León</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+            <tr><td>Hidalgo</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+            <tr><td>Coahuila</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+            <tr class="subtotal"><td class="bold">Subtotal</td><td class="r bold">17</td><td class="r bold">15</td><td class="r bold">23</td><td class="r bold">21</td><td class="r teal bold">76</td><td class="r teal bold">19</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:0.1em;margin-bottom:10px;text-transform:uppercase">Laredo — 37 viajes</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Estado</th><th class="r">S7</th><th class="r">S8</th><th class="r">S9</th><th class="r">S10</th><th class="r">Total</th><th class="r">Prom/sem</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="bold">Guanajuato</td><td class="r">5</td><td class="r">7</td><td class="r">6</td><td class="r">8</td><td class="r teal">26</td><td class="r gold">6</td></tr>
+            <tr><td class="bold">Tabasco</td><td class="r">0</td><td class="r">0</td><td class="r">3</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td></tr>
+            <tr><td class="bold">Puebla</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">4</td><td class="r muted">1</td></tr>
+            <tr><td>Nuevo León</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r muted">1</td></tr>
+            <tr><td>Chiapas</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r muted">1</td></tr>
+            <tr class="subtotal"><td class="bold">Subtotal</td><td class="r bold">5</td><td class="r bold">8</td><td class="r bold">11</td><td class="r bold">13</td><td class="r gold bold">37</td><td class="r gold bold">9</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ A3 MUNICIPIOS ════════ -->
+<section class="section" id="a3">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Viajes por Municipio por Estado</h2>
+  </div>
+  <div class="section-insight">Pénjamo (Guanajuato) lidera con 21 viajes, seguido de Martínez de la Torre (Veracruz) con 13 y San Luis de la Paz (Guanajuato) con 12. Los top 3 municipios representan el 40.7% del volumen fronterizo.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Estado</th><th>Municipio</th><th class="r">S7</th><th class="r">S8</th><th class="r">S9</th><th class="r">S10</th><th class="r">Total</th><th class="r">Prom/sem</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="bold" style="color:var(--teal);font-family:var(--mono);font-size:11px" rowspan="7">Guanajuato</td><td class="bold">Pénjamo</td><td class="r">6</td><td class="r">4</td><td class="r">6</td><td class="r">5</td><td class="r teal">21</td><td class="r gold">5</td></tr>
+        <tr><td class="bold">San Luis de la Paz</td><td class="r">2</td><td class="r">4</td><td class="r">2</td><td class="r">4</td><td class="r teal">12</td><td class="r gold">3</td></tr>
+        <tr><td>Acámbaro</td><td class="r">2</td><td class="r">2</td><td class="r">2</td><td class="r">2</td><td class="r">8</td><td class="r muted">2</td></tr>
+        <tr><td>León</td><td class="r">1</td><td class="r">3</td><td class="r">0</td><td class="r">0</td><td class="r">4</td><td class="r muted">1</td></tr>
+        <tr><td>Salamanca</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">2</td><td class="r">3</td><td class="r muted">1</td></tr>
+        <tr><td>Irapuato / V. de Santiago</td><td class="r">0</td><td class="r">0</td><td class="r">2</td><td class="r">0</td><td class="r">2</td><td class="r muted">1</td></tr>
+        <tr><td class="muted">Otros (3)</td><td class="r muted">0</td><td class="r muted">0</td><td class="r muted">0</td><td class="r muted">3</td><td class="r muted">3</td><td class="r muted">1</td></tr>
+        <tr class="estado-divider"><td colspan="8"></td></tr>
+        <tr><td class="bold" style="color:var(--teal);font-family:var(--mono);font-size:11px" rowspan="4">Veracruz</td><td class="bold">Martínez de la Torre</td><td class="r">3</td><td class="r">3</td><td class="r">3</td><td class="r">4</td><td class="r teal">13</td><td class="r gold">3</td></tr>
+        <tr><td>Actopan</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r muted">1</td></tr>
+        <tr><td>Cuitláhuac</td><td class="r">1</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+        <tr><td>San Rafael</td><td class="r">1</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+        <tr class="estado-divider"><td colspan="8"></td></tr>
+        <tr><td class="bold" style="color:var(--teal);font-family:var(--mono);font-size:11px" rowspan="4">Puebla</td><td class="bold">Atlixco</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">1</td><td class="r">5</td><td class="r muted">1</td></tr>
+        <tr><td class="bold">Izúcar de Matamoros</td><td class="r">2</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">5</td><td class="r muted">1</td></tr>
+        <tr><td>Tepanco de López</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">3</td><td class="r muted">1</td></tr>
+        <tr><td>Los Reyes de Juárez</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r muted">1</td></tr>
+        <tr class="estado-divider"><td colspan="8"></td></tr>
+        <tr><td class="bold" style="color:var(--teal);font-family:var(--mono);font-size:11px" rowspan="2">Zacatecas</td><td class="bold">Trancoso</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">2</td><td class="r">6</td><td class="r muted">1</td></tr>
+        <tr><td>Loreto</td><td class="r">1</td><td class="r">0</td><td class="r">2</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td></tr>
+        <tr class="estado-divider"><td colspan="8"></td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Jalisco</td><td>Tamazula de Gordiano</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Tabasco</td><td>Centro</td><td class="r">0</td><td class="r">0</td><td class="r">3</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Edo. México</td><td>Ecatepec de Morelos</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">3</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Nuevo León</td><td>Ciénega de Flores / S. N. Garza</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">3</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Querétaro</td><td>Colón</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Colima</td><td>Tecomán</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Chiapas</td><td>Huehuetán</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Coahuila</td><td>Frontera</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+        <tr><td style="color:var(--teal);font-family:var(--mono);font-size:11px">Hidalgo</td><td>Tlaxcoapan</td><td class="r">0</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">1</td><td class="r muted">1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════ A4 TRANSPORTISTAS ════════ -->
+<section class="section" id="a4">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Frecuencia de Transportistas</h2>
+  </div>
+  <div class="section-insight">38 transportistas únicos en el periodo. El Top 10 concentra el 53.8% de todos los viajes. Los dos "Francisco Martínez" suman 17 viajes (14.5%) — se recomienda verificar si son la misma razón social.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Transportista</th><th class="r">Sem 7</th><th class="r">Sem 8</th><th class="r">Sem 9</th><th class="r">Sem 10</th><th class="r">Total</th><th>Distribución</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">01</td><td class="bold">Francisco Martinez Arriaga</td><td class="r">2</td><td class="r">3</td><td class="r">3</td><td class="r">1</td><td class="r teal">9</td><td><div class="sparkbar"><span style="height:55%"></span><span style="height:83%"></span><span style="height:83%"></span><span style="height:28%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">02</td><td class="bold">Francisco Martinez Ceron</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">4</td><td class="r teal">8</td><td><div class="sparkbar"><span style="height:25%"></span><span style="height:25%"></span><span style="height:50%"></span><span style="height:100%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">03</td><td class="bold">Fernando Nava Zepahua</td><td class="r">2</td><td class="r">2</td><td class="r">1</td><td class="r">2</td><td class="r">7</td><td><div class="sparkbar"><span style="height:100%"></span><span style="height:100%"></span><span style="height:50%"></span><span style="height:100%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">04</td><td class="bold">Jose Juan Cruz Valdez</td><td class="r">1</td><td class="r">1</td><td class="r">3</td><td class="r">2</td><td class="r">7</td><td><div class="sparkbar"><span style="height:33%"></span><span style="height:33%"></span><span style="height:100%"></span><span style="height:66%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">05</td><td>Transp. Profesional Ejecutivo SPT</td><td class="r">0</td><td class="r">1</td><td class="r">2</td><td class="r">3</td><td class="r">6</td><td><div class="sparkbar"><span style="height:0%"></span><span style="height:33%"></span><span style="height:66%"></span><span style="height:100%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">06</td><td>Carlos Lozano Aguirre</td><td class="r">2</td><td class="r">2</td><td class="r">1</td><td class="r">1</td><td class="r">6</td><td><div class="sparkbar"><span style="height:100%"></span><span style="height:100%"></span><span style="height:50%"></span><span style="height:50%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">07</td><td>Marco Antonio Mendez Diaz</td><td class="r">2</td><td class="r">2</td><td class="r">1</td><td class="r">0</td><td class="r">5</td><td><div class="sparkbar"><span style="height:100%"></span><span style="height:100%"></span><span style="height:50%"></span><span style="height:0%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">08</td><td>Martha Lopez Moctezuma</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">5</td><td><div class="sparkbar"><span style="height:50%"></span><span style="height:50%"></span><span style="height:50%"></span><span style="height:100%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">09</td><td>Brian Omar Martinez Juarez</td><td class="r">0</td><td class="r">2</td><td class="r">1</td><td class="r">2</td><td class="r">5</td><td><div class="sparkbar"><span style="height:0%"></span><span style="height:100%"></span><span style="height:50%"></span><span style="height:100%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">10</td><td>Jose Fernando Carbajo Jimenez</td><td class="r">0</td><td class="r">0</td><td class="r">3</td><td class="r">2</td><td class="r">5</td><td><div class="sparkbar"><span style="height:0%"></span><span style="height:0%"></span><span style="height:100%"></span><span style="height:66%"></span></div></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">11</td><td>Aralo Express</td><td class="r">2</td><td class="r">0</td><td class="r">1</td><td class="r">2</td><td class="r">5</td><td></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">12</td><td>Mario Alberto Rubio Rosales</td><td class="r">0</td><td class="r">2</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">13</td><td>Jose Antonio Trejo Mata</td><td class="r">2</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">14</td><td>Luz Nayeli Ortiz Julian</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td></td></tr>
+        <tr><td class="muted" style="font-family:var(--mono);font-size:11px">15</td><td>Diego Uriel Guerrero Perez</td><td class="r">2</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td></td></tr>
+        <tr class="subtotal"><td colspan="2" class="bold">23 transportistas restantes</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r bold">38</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════ A5 UTILIDAD ════════ -->
+<section class="section" id="a5">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Utilidad por Semana</h2>
+  </div>
+  <div class="section-insight">Utilidad acumulada de $313,906 con margen del 6.27%. La Sem 8 registra el mejor margen (7.39%) a pesar de tener menos viajes — mezcla de precios superior. La utilidad por viaje promedio creció de $1,897 a $3,000 entre Sem 7 y Sem 10.</div>
+
+  <div class="tbl-wrap" style="margin-bottom:20px">
+    <table>
+      <thead>
+        <tr><th>Semana</th><th class="r">Viajes</th><th class="r">Ingreso</th><th class="r">Costo</th><th class="r">Utilidad</th><th class="r">Util. Promedio</th><th class="r">Margen %</th><th>vs anterior</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="bold">Sem 7</td><td class="r">23</td><td class="r">$938,400</td><td class="r">$894,760</td><td class="r green">$43,640</td><td class="r">$1,897</td><td class="r">4.65%</td><td class="muted" style="font-family:var(--mono);font-size:11px">—</td></tr>
+        <tr><td class="bold">Sem 8</td><td class="r">24</td><td class="r">$1,004,422</td><td class="r">$930,159</td><td class="r green">$74,263</td><td class="r">$3,094</td><td class="r teal">7.39%</td><td class="trend-up">+70.2%</td></tr>
+        <tr><td class="bold">Sem 9</td><td class="r">36</td><td class="r">$1,562,965</td><td class="r">$1,468,978</td><td class="r green">$93,987</td><td class="r">$2,611</td><td class="r">6.01%</td><td class="trend-up">+26.6%</td></tr>
+        <tr><td class="bold">Sem 10</td><td class="r">34</td><td class="r">$1,498,930</td><td class="r">$1,396,915</td><td class="r green">$102,015</td><td class="r">$3,000</td><td class="r">6.81%</td><td class="trend-up">+8.5%</td></tr>
+        <tr class="total-row"><td class="bold">Total</td><td class="r bold">117</td><td class="r bold">$5,004,717</td><td class="r bold">$4,690,811</td><td class="r teal bold">$313,906</td><td class="r bold">$2,683</td><td class="r teal bold">6.27%</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Viajes con pérdida -->
+  <div class="alert">
+    <span class="alert-icon">⚠</span>
+    <div><strong>6 viajes con pérdida detectados · Impacto total: -$37,152</strong> — equivalente al 11.8% de la utilidad acumulada. Los casos nacionales (NS-9407 y AL-2281) sugieren errores graves de cotización: se cobró muy por debajo del costo real.</div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Folio</th><th class="r">Sem</th><th>Dirección</th><th>Ruta</th><th>Transportista</th><th class="r">Cobrado</th><th class="r">Pagado</th><th class="r">Pérdida</th></tr>
+      </thead>
+      <tbody>
+        <tr class="loss-row-data"><td class="bold" style="font-family:var(--mono);font-size:12px">NS-9407</td><td class="r">7</td><td><span class="dir-badge db-nac">Nacional</span></td><td style="font-size:12px">Cdad. Fernández (SLP) → Villa de Arista (SLP)</td><td style="font-size:12px">Francisco Martinez Arriaga</td><td class="r">$12,428</td><td class="r">$31,360</td><td class="r red">-$18,932</td></tr>
+        <tr class="loss-row-data"><td class="bold" style="font-family:var(--mono);font-size:12px">GT-1115</td><td class="r">8</td><td><span class="dir-badge db-imp">Importación</span></td><td style="font-size:12px">McAllen (TX) → Ecatepec (Edo. Méx.)</td><td style="font-size:12px">Mario A. Rubio Rosales</td><td class="r">$34,000</td><td class="r">$34,500</td><td class="r red">-$500</td></tr>
+        <tr class="loss-row-data"><td class="bold" style="font-family:var(--mono);font-size:12px">AL-2281</td><td class="r">9</td><td><span class="dir-badge db-nac">Nacional</span></td><td style="font-size:12px">Ecatepec (Edo. Méx.) → Iztapalapa (CDMX)</td><td style="font-size:12px">LG Transportes Guadalupanos</td><td class="r">$9,280</td><td class="r">$22,400</td><td class="r red">-$13,120</td></tr>
+        <tr class="loss-row-data"><td class="bold" style="font-family:var(--mono);font-size:12px">GV-0172</td><td class="r">9</td><td><span class="dir-badge db-imp">Importación</span></td><td style="font-size:12px">McAllen (TX) → Frontera (Coahuila)</td><td style="font-size:12px">Best Trailers</td><td class="r">$20,000</td><td class="r">$22,500</td><td class="r red">-$2,500</td></tr>
+        <tr class="loss-row-data"><td class="bold" style="font-family:var(--mono);font-size:12px">WI-3667</td><td class="r">9</td><td><span class="dir-badge db-exp">Exportación</span></td><td style="font-size:12px">Tamazula de Gordiano (Jal.) → McAllen (TX)</td><td style="font-size:12px">Ganbei Importaciones</td><td class="r">$56,000</td><td class="r">$57,500</td><td class="r red">-$1,500</td></tr>
+        <tr class="loss-row-data"><td class="bold" style="font-family:var(--mono);font-size:12px">IH-8436</td><td class="r">10</td><td><span class="dir-badge db-imp">Importación</span></td><td style="font-size:12px">Laredo (TX) → Ciénega de Flores (NL)</td><td style="font-size:12px">Jose Juan Cruz Valdez</td><td class="r">$22,000</td><td class="r">$22,600</td><td class="r red">-$600</td></tr>
+        <tr class="subtotal">
+          <td colspan="7" class="bold">Total pérdidas</td>
+          <td class="r red bold">-$37,152</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Semana</th><th class="r"># Viajes con pérdida</th><th class="r">Pérdida total</th></tr></thead>
+      <tbody>
+        <tr><td>Sem 7</td><td class="r">1</td><td class="r red">-$18,932</td></tr>
+        <tr><td>Sem 8</td><td class="r">1</td><td class="r red">-$500</td></tr>
+        <tr><td>Sem 9</td><td class="r">3</td><td class="r red">-$17,120</td></tr>
+        <tr><td>Sem 10</td><td class="r">1</td><td class="r red">-$600</td></tr>
+        <tr class="total-row"><td class="bold">Total</td><td class="r bold">6</td><td class="r red bold">-$37,152</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════ A6 RUTAS ════════ -->
+<section class="section" id="a6">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">Top Rutas por Semana</h2>
+  </div>
+  <div class="section-insight">Las 3 rutas con mayor consistencia (varianza = 0) son Acámbaro → McAllen y Tamazula de Gordiano → McAllen con exactamente 2 y 1 viaje por semana sin excepción — candidatas ideales para negociar tarifa fija. Las 3 rutas principales representan el 33.6% del volumen total fronterizo.</div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Ruta</th><th>Dir.</th><th class="r">S7</th><th class="r">S8</th><th class="r">S9</th><th class="r">S10</th><th class="r">Total</th><th class="r">Prom/sem</th><th class="r">Varianza</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="bold">Pénjamo (Gto.) → Laredo (Texas)</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">3</td><td class="r">3</td><td class="r">4</td><td class="r">3</td><td class="r teal">13</td><td class="r gold">3</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.25</td></tr>
+        <tr><td class="bold">Mtz. de la Torre (Ver.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">3</td><td class="r">3</td><td class="r">3</td><td class="r">4</td><td class="r teal">13</td><td class="r gold">3</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.25</td></tr>
+        <tr><td class="bold">San Luis de la Paz (Gto.) → Laredo</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">2</td><td class="r">4</td><td class="r">2</td><td class="r">4</td><td class="r teal">12</td><td class="r gold">3</td><td class="r muted" style="font-family:var(--mono);font-size:11px">1.33</td></tr>
+        <tr><td>Acámbaro (Gto.) → McAllen <span class="star">★</span></td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">2</td><td class="r">2</td><td class="r">2</td><td class="r">2</td><td class="r">8</td><td class="r muted">2</td><td class="r gold" style="font-family:var(--mono);font-size:11px">0.00</td></tr>
+        <tr><td>Pénjamo (Gto.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">3</td><td class="r">1</td><td class="r">2</td><td class="r">2</td><td class="r">8</td><td class="r muted">2</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.67</td></tr>
+        <tr><td>Trancoso (Zac.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">2</td><td class="r">6</td><td class="r muted">1</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.33</td></tr>
+        <tr><td>Izúcar de Matamoros (Pue.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">2</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">5</td><td class="r muted">1</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.25</td></tr>
+        <tr><td>Atlixco (Pue.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">1</td><td class="r">1</td><td class="r">2</td><td class="r">1</td><td class="r">5</td><td class="r muted">1</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.25</td></tr>
+        <tr><td>Laredo (TX) → Centro (Tabasco)</td><td><span class="dir-badge db-imp">Imp</span></td><td class="r">0</td><td class="r">0</td><td class="r">3</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td><td class="r muted" style="font-family:var(--mono);font-size:11px">2.00</td></tr>
+        <tr><td>León (Gto.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">1</td><td class="r">3</td><td class="r">0</td><td class="r">0</td><td class="r">4</td><td class="r muted">1</td><td class="r muted" style="font-family:var(--mono);font-size:11px">2.00</td></tr>
+        <tr><td>Tamazula de Gordiano (Jal.) → McAllen <span class="star">★</span></td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td><td class="r gold" style="font-family:var(--mono);font-size:11px">0.00</td></tr>
+        <tr><td>Loreto (Zac.) → McAllen</td><td><span class="dir-badge db-exp">Exp</span></td><td class="r">1</td><td class="r">0</td><td class="r">2</td><td class="r">1</td><td class="r">4</td><td class="r muted">1</td><td class="r muted" style="font-family:var(--mono);font-size:11px">0.67</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:-10px;margin-bottom:20px">★ varianza = 0 · misma frecuencia en todas las semanas</div>
+</section>
+
+<!-- ════════ A7 PARTICIPACIÓN % ════════ -->
+<section class="section" id="a7">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2 class="section-title">Participación % por Estado</h2>
+  </div>
+  <div class="section-insight">Los 3 primeros estados concentran el 72.6% del total fronterizo. Laredo depende casi exclusivamente de Guanajuato (hasta 100% en Sem 7). McAllen tiene mayor diversificación con hasta 11 estados distintos en el periodo.</div>
+
+  <div class="two-col">
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px">7A · % por estado por semana</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--teal);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">McAllen</div>
+      <div class="tbl-wrap" style="margin-bottom:16px">
+        <table>
+          <thead><tr><th>Estado</th><th class="r">%S7</th><th class="r">%S8</th><th class="r">%S9</th><th class="r">%S10</th></tr></thead>
+          <tbody>
+            <tr><td class="bold">Guanajuato</td><td class="r">35.3%</td><td class="r">40.0%</td><td class="r">30.4%</td><td class="r">33.3%</td></tr>
+            <tr><td>Veracruz</td><td class="r">29.4%</td><td class="r">20.0%</td><td class="r">13.0%</td><td class="r">23.8%</td></tr>
+            <tr><td>Puebla</td><td class="r">17.6%</td><td class="r">13.3%</td><td class="r">13.0%</td><td class="r">9.5%</td></tr>
+            <tr><td>Zacatecas</td><td class="r">11.8%</td><td class="r">6.7%</td><td class="r">17.4%</td><td class="r">14.3%</td></tr>
+            <tr><td>Jalisco</td><td class="r">5.9%</td><td class="r">6.7%</td><td class="r">4.3%</td><td class="r">4.8%</td></tr>
+            <tr><td>Otros (6)</td><td class="r muted">0.0%</td><td class="r">13.3%</td><td class="r">21.9%</td><td class="r">14.3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--gold);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Laredo</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Estado</th><th class="r">%S7</th><th class="r">%S8</th><th class="r">%S9</th><th class="r">%S10</th></tr></thead>
+          <tbody>
+            <tr><td class="bold">Guanajuato</td><td class="r teal">100.0%</td><td class="r teal">87.5%</td><td class="r">54.5%</td><td class="r">61.5%</td></tr>
+            <tr><td>Tabasco</td><td class="r muted">0.0%</td><td class="r muted">0.0%</td><td class="r">27.3%</td><td class="r">7.7%</td></tr>
+            <tr><td>Puebla</td><td class="r muted">0.0%</td><td class="r">12.5%</td><td class="r">9.1%</td><td class="r">15.4%</td></tr>
+            <tr><td>Nuevo León</td><td class="r muted">0.0%</td><td class="r muted">0.0%</td><td class="r">9.1%</td><td class="r">7.7%</td></tr>
+            <tr><td>Chiapas</td><td class="r muted">0.0%</td><td class="r muted">0.0%</td><td class="r muted">0.0%</td><td class="r">7.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px">7B · % total 4 semanas</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Estado</th><th class="r">Viajes</th><th class="r">% del total</th></tr></thead>
+          <tbody>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">01</td><td class="bold teal">Guanajuato</td><td class="r teal">52</td><td class="r teal">46.02%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">02</td><td class="bold">Veracruz</td><td class="r">16</td><td class="r">14.16%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">03</td><td class="bold">Puebla</td><td class="r">14</td><td class="r">12.39%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">04</td><td>Zacatecas</td><td class="r">10</td><td class="r">8.85%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">05</td><td>Jalisco</td><td class="r">4</td><td class="r">3.54%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">06</td><td>Tabasco</td><td class="r">4</td><td class="r">3.54%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">07</td><td>Nuevo León</td><td class="r">3</td><td class="r">2.65%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">08</td><td>Estado de México</td><td class="r">3</td><td class="r">2.65%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">09</td><td>Colima</td><td class="r">2</td><td class="r">1.77%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">10</td><td>Querétaro</td><td class="r">2</td><td class="r">1.77%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">11</td><td>Chiapas</td><td class="r">1</td><td class="r">0.88%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">12</td><td>Coahuila</td><td class="r">1</td><td class="r">0.88%</td></tr>
+            <tr><td class="muted" style="font-family:var(--mono);font-size:11px">13</td><td>Hidalgo</td><td class="r">1</td><td class="r">0.88%</td></tr>
+            <tr class="total-row"><td colspan="2" class="bold">Total</td><td class="r bold teal">113</td><td class="r bold teal">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="inner-card" style="margin-top:4px">
+    <div class="card-label">Concentración por estado (barras)</div>
+    <div class="bar-row"><div class="bar-meta"><span>Guanajuato</span><span>52 viajes · 46.0%</span></div><div class="bar-track"><div class="bar-fill" style="width:46%;background:var(--teal)"></div></div></div>
+    <div class="bar-row"><div class="bar-meta"><span>Veracruz</span><span>16 viajes · 14.2%</span></div><div class="bar-track"><div class="bar-fill" style="width:14.2%;background:#2E86C1"></div></div></div>
+    <div class="bar-row"><div class="bar-meta"><span>Puebla</span><span>14 viajes · 12.4%</span></div><div class="bar-track"><div class="bar-fill" style="width:12.4%;background:#1E8449"></div></div></div>
+    <div class="bar-row"><div class="bar-meta"><span>Zacatecas</span><span>10 viajes · 8.8%</span></div><div class="bar-track"><div class="bar-fill" style="width:8.8%;background:var(--gold)"></div></div></div>
+    <div class="bar-row"><div class="bar-meta"><span>Jalisco / Tabasco</span><span>8 viajes · 7.1%</span></div><div class="bar-track"><div class="bar-fill" style="width:7.1%;background:#7D6608"></div></div></div>
+    <div class="bar-row"><div class="bar-meta"><span>Otros 8 estados</span><span>13 viajes · 11.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:11.5%;background:var(--text3)"></div></div></div>
+  </div>
+</section>
+
+</div><!-- /report-body -->
+
+<footer class="report-footer">
+  Reporte generado · Viajes Sem 7–10 · Feb–Mar 2026 · 117 viajes · $5,004,717 ingreso · Margen 6.27%
+</footer>
+
+<script>
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('.section');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navItems.forEach(n => n.classList.remove('active'));
+        const active = document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
